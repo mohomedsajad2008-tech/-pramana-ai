@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
+<title>Pramana — reason first, search second</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Sinhala:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EEF0E9;
+    --paper-alt:#E2E5DA;
+    --paper-deep:#D8DBCD;
+    --ink:#1C2321;
+    --ink-soft:#5B6259;
+    --indigo:#2C3A6B;
+    --indigo-deep:#1B2447;
+    --ochre:#A9762A;
+    --ochre-soft:#EFE1C6;
+    --teal:#3D6B63;
+    --line: rgba(28,35,33,0.14);
+    --danger:#8C3B32;
+  }
+  body[data-theme="dark"]{
+    --paper:#14181A;
+    --paper-alt:#1D2325;
+    --paper-deep:#262E31;
+    --ink:#E7EAE4;
+    --ink-soft:#9AA39A;
+    --indigo:#5A72C4;
+    --indigo-deep:#B9C4F2;
+    --ochre:#D7A85C;
+    --ochre-soft:#3A2F1B;
+    --teal:#5FA99C;
+    --line: rgba(231,234,228,0.14);
+    --danger:#E28A7C;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter', 'Noto Sans Sinhala', system-ui, sans-serif;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    transition:background 0.2s, color 0.2s;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    flex:0 0 auto;
+    padding:18px 18px 14px;
+    background:linear-gradient(180deg, var(--paper) 0%, var(--paper) 85%, transparent 100%);
+    border-bottom:1px solid var(--line);
+    position:relative;
+    z-index:5;
+  }
+  .brand{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  .brand-mark{
+    width:30px;height:30px;
+    flex:0 0 auto;
+    border-radius:7px;
+    background:var(--indigo);
+    position:relative;
+    display:inline-block;
+  }
+  .brand-mark::before, .brand-mark::after{
+    content:"";
+    position:absolute;
+    background:var(--ochre-soft);
+  }
+  .brand-mark::before{ /* horizontal balance beam */
+    width:18px; height:2px;
+    top:11px; left:6px;
+    border-radius:2px;
+  }
+  .brand-mark::after{ /* vertical fulcrum */
+    width:2px; height:12px;
+    top:9px; left:14px;
+    border-radius:2px;
+  }
+  h1{
+    font-family:'Source Serif 4', 'Noto Sans Sinhala', serif;
+    font-weight:700;
+    font-size:22px;
+    margin:0;
+    letter-spacing:-0.01em;
+    color:var(--indigo-deep);
+  }
+  .tagline{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+  .lang-row{
+    margin-top:10px;
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+  .lang-chip{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    padding:4px 9px;
+    border-radius:20px;
+    border:1px solid var(--line);
+    background:var(--paper-alt);
+    color:var(--ink-soft);
+    cursor:pointer;
+    user-select:none;
+    transition:background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .lang-chip[data-active="true"]{
+    background:var(--indigo);
+    border-color:var(--indigo);
+    color:var(--paper);
+  }
+
+  .tool-row{
+    margin-top:8px;
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+  .tool-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:4px 9px;
+    border-radius:20px;
+    border:1px solid var(--line);
+    background:var(--paper-alt);
+    color:var(--ink-soft);
+    cursor:pointer;
+    user-select:none;
+  }
+  .tool-btn[data-active="true"]{
+    background:var(--teal);
+    border-color:var(--teal);
+    color:var(--paper);
+  }
+  .tool-btn svg{ width:11px; height:11px; }
+  .tool-btn .status-dot{
+    width:5px; height:5px; border-radius:50%;
+    background:var(--ink-soft); flex:0 0 auto;
+  }
+  .tool-btn[data-loading="true"] .status-dot{
+    background:var(--ochre);
+    animation:pulse 1s ease-in-out infinite;
+  }
+  .tool-btn[data-ready="true"] .status-dot{ background:var(--teal); }
+
+  /* ---------- Chat area ---------- */
+  main{
+    flex:1 1 auto;
+    overflow-y:auto;
+    padding:18px 16px 8px;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+    scroll-behavior:smooth;
+  }
+  .empty-state{
+    margin:auto 0;
+    text-align:center;
+    padding:30px 14px;
+    color:var(--ink-soft);
+  }
+  .empty-state .glyph{
+    font-family:'Source Serif 4', serif;
+    font-size:34px;
+    color:var(--indigo);
+    margin-bottom:6px;
+  }
+  .empty-state p{
+    font-size:13.5px;
+    line-height:1.55;
+    max-width:320px;
+    margin:6px auto 0;
+  }
+  .suggestions{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-top:18px;
+    max-width:320px;
+    margin-left:auto;
+    margin-right:auto;
+  }
+  .suggestion-btn{
+    font-family:'Inter', 'Noto Sans Sinhala', sans-serif;
+    font-size:13px;
+    text-align:left;
+    padding:10px 13px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:var(--paper-alt);
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .suggestion-btn:active{ background:var(--paper-deep); }
+
+  .row{
+    display:flex;
+    width:100%;
+  }
+  .row.user{ justify-content:flex-end; }
+  .row.assistant{ justify-content:flex-start; }
+
+  .bubble{
+    max-width:86%;
+    padding:11px 14px;
+    border-radius:16px;
+    font-size:14.5px;
+    line-height:1.6;
+    white-space:pre-wrap;
+    word-wrap:break-word;
+  }
+  .row.user .bubble{
+    background:var(--indigo);
+    color:var(--paper);
+    border-bottom-right-radius:4px;
+  }
+  .row.assistant .bubble{
+    background:var(--paper-alt);
+    color:var(--ink);
+    border-bottom-left-radius:4px;
+    border:1px solid var(--line);
+  }
+  .bubble h2, .bubble h3{
+    font-family:'Source Serif 4', 'Noto Sans Sinhala', serif;
+    margin:10px 0 4px;
+    color:var(--indigo-deep);
+    font-size:15.5px;
+  }
+  .bubble h2:first-child, .bubble h3:first-child{ margin-top:0; }
+  .bubble strong{ color:var(--indigo-deep); }
+  .bubble code{
+    font-family:'IBM Plex Mono', monospace;
+    background:var(--paper-deep);
+    padding:1px 5px;
+    border-radius:4px;
+    font-size:13px;
+  }
+  .bubble ul, .bubble ol{ margin:6px 0; padding-left:20px; }
+  .bubble li{ margin:3px 0; }
+
+  .code-block{
+    position:relative;
+    margin:8px 0;
+    background:var(--paper-deep);
+    border:1px solid var(--line);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .code-block-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:5px 9px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--ink-soft);
+    border-bottom:1px solid var(--line);
+  }
+  .code-copy-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    background:none;
+    border:none;
+    color:var(--ink-soft);
+    cursor:pointer;
+    padding:2px 4px;
+  }
+  .code-copy-btn:active{ color:var(--indigo); }
+  .code-block pre{
+    margin:0;
+    padding:10px 12px;
+    overflow-x:auto;
+  }
+  .code-block code{
+    background:none;
+    padding:0;
+    font-size:12.5px;
+    line-height:1.5;
+    font-family:'IBM Plex Mono', monospace;
+    color:var(--ink);
+  }
+  .tok-kw{ color:var(--indigo); font-weight:600; }
+  .tok-str{ color:var(--teal); }
+  .tok-com{ color:var(--ink-soft); font-style:italic; }
+  .tok-num{ color:var(--ochre); }
+
+  .typing-cursor{
+    display:inline-block;
+    width:2px; height:14px;
+    background:var(--indigo);
+    margin-left:2px;
+    vertical-align:middle;
+    animation:blink 0.9s step-end infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .msg-actions{
+    margin-top:8px;
+    padding-top:8px;
+    border-top:1px dashed var(--line);
+    display:flex;
+    align-items:center;
+    gap:4px;
+  }
+  .msg-action-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:26px; height:26px;
+    border-radius:8px;
+    border:none;
+    background:transparent;
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .msg-action-btn:active{ background:var(--paper-deep); }
+  .msg-action-btn svg{ width:14px; height:14px; }
+  .msg-action-btn[data-active="true"]{ color:var(--teal); }
+  .msg-action-btn.thumbs-down[data-active="true"]{ color:var(--danger); }
+  .msg-action-spacer{ flex:1 1 auto; }
+  .msg-action-copied{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    color:var(--teal);
+  }
+
+  .followups{
+    margin-top:10px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .followup-btn{
+    font-family:'Inter', 'Noto Sans Sinhala', sans-serif;
+    font-size:12.5px;
+    text-align:left;
+    padding:7px 11px;
+    border-radius:9px;
+    border:1px dashed var(--line);
+    background:transparent;
+    color:var(--indigo-deep);
+    cursor:pointer;
+  }
+  .followup-btn:active{ background:var(--paper-deep); }
+
+  .cache-badge{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9.5px;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+    display:inline-block;
+  }
+  .confidence-badge{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9.5px;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+    margin-left:8px;
+    display:inline-block;
+  }
+  .confidence-badge[data-level="LOW"]{ color:var(--danger); }
+  .confidence-badge[data-level="HIGH"]{ color:var(--teal); }
+
+  .sources{
+    margin-top:9px;
+    padding-top:9px;
+    border-top:1px dashed var(--line);
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .source-chip{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    padding:3px 8px;
+    border-radius:20px;
+    background:var(--ochre-soft);
+    color:#5C4111;
+    text-decoration:none;
+    border:1px solid rgba(169,118,42,0.3);
+    max-width:180px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    display:inline-block;
+  }
+  .source-chip:active{ background:#e5d3a8; }
+
+  .error-bubble{
+    background:#F5E6E3;
+    border:1px solid rgba(140,59,50,0.3);
+    color:var(--danger);
+  }
+
+  /* ---------- Pipeline ledger (signature element) ---------- */
+  .ledger-wrap{
+    flex:0 0 auto;
+    padding:0 16px;
+    max-height:0;
+    overflow:hidden;
+    transition:max-height 0.28s ease;
+  }
+  .ledger-wrap.active{ max-height:44px; }
+  .ledger{
+    display:flex;
+    align-items:center;
+    gap:0;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.03em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    padding:10px 2px 8px;
+    overflow-x:auto;
+    white-space:nowrap;
+  }
+  .ledger-stage{
+    display:flex;
+    align-items:center;
+    gap:5px;
+    padding:0 10px;
+    position:relative;
+    opacity:0.35;
+    transition:opacity 0.2s, color 0.2s;
+  }
+  .ledger-stage:not(:last-child)::after{
+    content:"→";
+    position:absolute;
+    right:-2px;
+    opacity:0.5;
+  }
+  .ledger-stage .dot{
+    width:5px; height:5px;
+    border-radius:50%;
+    background:var(--ink-soft);
+    flex:0 0 auto;
+  }
+  .ledger-stage[data-state="active"]{
+    opacity:1;
+    color:var(--teal);
+  }
+  .ledger-stage[data-state="active"] .dot{
+    background:var(--teal);
+    animation:pulse 1s ease-in-out infinite;
+  }
+  .ledger-stage[data-state="done"]{
+    opacity:0.85;
+    color:var(--indigo-deep);
+  }
+  .ledger-stage[data-state="done"] .dot{ background:var(--indigo); }
+  @keyframes pulse{
+    0%,100%{ transform:scale(1); opacity:1; }
+    50%{ transform:scale(1.6); opacity:0.5; }
+  }
+
+  /* ---------- Input ---------- */
+  footer{
+    flex:0 0 auto;
+    padding:10px 14px calc(14px + env(safe-area-inset-bottom));
+    background:var(--paper);
+    border-top:1px solid var(--line);
+  }
+  .input-bar{
+    display:flex;
+    align-items:flex-end;
+    gap:8px;
+    background:var(--paper-alt);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:6px 6px 6px 16px;
+  }
+  textarea{
+    flex:1 1 auto;
+    border:none;
+    background:transparent;
+    resize:none;
+    font-family:'Inter', 'Noto Sans Sinhala', sans-serif;
+    font-size:14.5px;
+    color:var(--ink);
+    line-height:1.4;
+    padding:8px 0;
+    max-height:110px;
+    outline:none;
+  }
+  textarea::placeholder{ color:var(--ink-soft); opacity:0.7; }
+  .send-btn{
+    flex:0 0 auto;
+    width:36px; height:36px;
+    border-radius:50%;
+    border:none;
+    background:var(--indigo);
+    color:var(--paper);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition:background 0.15s, opacity 0.15s;
+  }
+  .send-btn:disabled{ opacity:0.4; cursor:default; }
+  .send-btn:not(:disabled):active{ background:var(--indigo-deep); }
+  .send-btn svg{ width:16px; height:16px; }
+
+  .mic-btn{
+    flex:0 0 auto;
+    width:36px; height:36px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--ink-soft);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+  }
+  .mic-btn[data-active="true"]{
+    background:var(--danger);
+    border-color:var(--danger);
+    color:var(--paper);
+    animation:pulse 1s ease-in-out infinite;
+  }
+  .mic-btn svg{ width:15px; height:15px; }
+
+  ::-webkit-scrollbar{ width:5px; height:5px; }
+  ::-webkit-scrollbar-thumb{ background:var(--paper-deep); border-radius:3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <h1>Pramana</h1>
+  </div>
+  <div class="tagline">understand → search → validate → synthesize → audit → answer</div>
+  <div class="lang-row" id="langRow">
+    <button class="lang-chip" data-lang="auto" data-active="true">Auto-detect</button>
+    <button class="lang-chip" data-lang="en">English</button>
+    <button class="lang-chip" data-lang="si">සිංහල</button>
+    <button class="lang-chip" data-lang="ta">தமிழ்</button>
+  </div>
+  <div class="tool-row" id="toolRow">
+    <button class="tool-btn" id="themeToggle" type="button">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+      <span id="themeLabel">Dark</span>
+    </button>
+    <button class="tool-btn" id="localAiToggle" type="button" data-loading="false" data-ready="false">
+      <span class="status-dot"></span>
+      <span>Local AI</span>
+    </button>
+    <button class="tool-btn" id="voiceReplyToggle" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>
+      <span>Read aloud</span>
+    </button>
+  </div>
+</header>
+
+<main id="chatMain">
+  <div class="empty-state" id="emptyState">
+    <div class="glyph">⚖</div>
+    <p>Ask a question. Pramana works out what you actually need, checks reliable sources when it matters, and stays inside the scope of your question — in whichever language you ask.</p>
+    <div class="suggestions">
+      <button class="suggestion-btn" data-q="What is photosynthesis and why does it matter?">What is photosynthesis and why does it matter?</button>
+      <button class="suggestion-btn" data-q="Fe (iron) 3d transition metal oxidation states — explain simply">Fe (iron) 3d transition metal oxidation states</button>
+      <button class="suggestion-btn" data-q="World War 1 මොකක්ද කියලා කියන්න">World War 1 මොකක්ද කියලා කියන්න</button>
+    </div>
+  </div>
+</main>
+
+<div class="ledger-wrap" id="ledgerWrap">
+  <div class="ledger" id="ledger">
+    <span class="ledger-stage" data-key="understand"><span class="dot"></span>Understanding</span>
+    <span class="ledger-stage" data-key="plan"><span class="dot"></span>Planning</span>
+    <span class="ledger-stage" data-key="search"><span class="dot"></span>Searching</span>
+    <span class="ledger-stage" data-key="validate"><span class="dot"></span>Validating</span>
+    <span class="ledger-stage" data-key="synthesize"><span class="dot"></span>Synthesizing</span>
+    <span class="ledger-stage" data-key="audit"><span class="dot"></span>Auditing</span>
+  </div>
+</div>
+
+<footer>
+  <div class="input-bar">
+    <textarea id="input" placeholder="Ask anything — English, සිංහල, தமிழ்…" rows="1"></textarea>
+    <button class="mic-btn" id="micBtn" type="button" aria-label="Voice input">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+    </button>
+    <button class="send-btn" id="sendBtn" aria-label="Send">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="6 11 12 5 18 11"></polyline></svg>
+    </button>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------------------------------------------------------------
+  // Conversation Memory
+  // ---------------------------------------------------------------
+  const history = []; // { role: 'user'|'assistant', content: string }
+  let activeLang = "auto";
+  let inFlight = false;
+  let voiceReplyOn = false;
+  let recognizing = false;
+
+  const chatMain = document.getElementById('chatMain');
+  const emptyState = document.getElementById('emptyState');
+  const inputEl = document.getElementById('input');
+  const sendBtn = document.getElementById('sendBtn');
+  const micBtn = document.getElementById('micBtn');
+  const ledgerWrap = document.getElementById('ledgerWrap');
+  const ledgerStages = Array.from(document.querySelectorAll('.ledger-stage'));
+  const langRow = document.getElementById('langRow');
+  const themeToggle = document.getElementById('themeToggle');
+  const themeLabel = document.getElementById('themeLabel');
+  const localAiToggle = document.getElementById('localAiToggle');
+  const voiceReplyToggle = document.getElementById('voiceReplyToggle');
+
+  // ---------------------------------------------------------------
+  // Theme (Dark / Warm Paper) — persisted in localStorage
+  // ---------------------------------------------------------------
+  function applyTheme(theme){
+    document.body.dataset.theme = theme;
+    themeLabel.textContent = (theme === 'dark') ? 'Light' : 'Dark';
+    try{ localStorage.setItem('pramana_theme', theme); }catch(e){}
+  }
+  (function initTheme(){
+    let saved = null;
+    try{ saved = localStorage.getItem('pramana_theme'); }catch(e){}
+    if(!saved){
+      saved = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+    applyTheme(saved);
+  })();
+  themeToggle.addEventListener('click', ()=>{
+    applyTheme(document.body.dataset.theme === 'dark' ? 'light' : 'dark');
+  });
+
+  // ---------------------------------------------------------------
+  // Read-aloud toggle (Text-to-Speech default state)
+  // ---------------------------------------------------------------
+  voiceReplyToggle.addEventListener('click', ()=>{
+    voiceReplyOn = !voiceReplyOn;
+    voiceReplyToggle.dataset.active = voiceReplyOn ? 'true' : 'false';
+    if(!voiceReplyOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  });
+
+  // ---------------------------------------------------------------
+  // Language selector (hints only — the model still auto-detects)
+  // ---------------------------------------------------------------
+  langRow.addEventListener('click', (e)=>{
+    const btn = e.target.closest('.lang-chip');
+    if(!btn) return;
+    activeLang = btn.dataset.lang;
+    Array.from(langRow.querySelectorAll('.lang-chip')).forEach(c=>c.dataset.active = (c===btn) ? "true" : "false");
+  });
+
+  // ---------------------------------------------------------------
+  // Suggestions
+  // ---------------------------------------------------------------
+  document.querySelectorAll('.suggestion-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      inputEl.value = btn.dataset.q;
+      sendMessage();
+    });
+  });
+
+  // ---------------------------------------------------------------
+  // Textarea auto-grow + enter-to-send
+  // ---------------------------------------------------------------
+  inputEl.addEventListener('input', ()=>{
+    inputEl.style.height = 'auto';
+    inputEl.style.height = Math.min(inputEl.scrollHeight, 110) + 'px';
+    sendBtn.disabled = inputEl.value.trim().length === 0;
+  });
+  inputEl.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter' && !e.shiftKey){
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+  sendBtn.addEventListener('click', sendMessage);
+  sendBtn.disabled = true;
+
+  // ---------------------------------------------------------------
+  // Response Renderer — lightweight markdown-ish formatter
+  // Sanitizes before inserting (Security: no raw HTML injection)
+  // ---------------------------------------------------------------
+  function escapeHtml(str){
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ---------------------------------------------------------------
+  // Code block highlighter — lightweight, dependency-free tokenizer
+  // (keywords / strings / comments / numbers) for fenced code blocks.
+  // ---------------------------------------------------------------
+  const CODE_KEYWORDS_RE = /\b(function|const|let|var|return|if|else|for|while|import|from|export|default|class|def|self|print|true|false|True|False|null|None|new|async|await|try|catch|finally|public|private|static|void|int|string|bool|struct|switch|case|break|continue|extends|implements)\b/g;
+  function highlightCode(code){
+    let t = escapeHtml(code);
+    t = t.replace(/(\/\/[^\n]*|#[^\n]*)/g, '<span class="tok-com">$1</span>');
+    t = t.replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)/g, '<span class="tok-str">$1</span>');
+    t = t.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
+    t = t.replace(CODE_KEYWORDS_RE, '<span class="tok-kw">$1</span>');
+    return t;
+  }
+
+  function renderCodeBlock(lang, code){
+    const highlighted = highlightCode(code);
+    let b64 = '';
+    try{ b64 = btoa(unescape(encodeURIComponent(code))); }catch(e){ b64 = ''; }
+    const label = escapeHtml(lang || 'code');
+    return `<div class="code-block"><div class="code-block-head"><span>${label}</span><button type="button" class="code-copy-btn" data-code-b64="${b64}" onclick="window.__pramanaCopyCode(this)">Copy</button></div><pre><code>${highlighted}</code></pre></div>`;
+  }
+
+  window.__pramanaCopyCode = function(btn){
+    let code = '';
+    try{ code = decodeURIComponent(escape(atob(btn.dataset.codeB64 || ''))); }catch(e){ code = ''; }
+    copyTextToClipboard(code).then(()=>{
+      const orig = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(()=>{ btn.textContent = orig; }, 1200);
+    }).catch(()=>{
+      showToast("Couldn't copy — your browser blocked clipboard access.");
+    });
+  };
+
+  // Robust clipboard copy: tries the modern async Clipboard API first
+  // (needs a secure context — https:// or localhost), and falls back to
+  // the legacy execCommand approach when that's unavailable, so the
+  // Copy buttons still work when the app is opened over plain http:// or
+  // as a local file, or in a WebView that hasn't granted clipboard-write.
+  function copyTextToClipboard(text){
+    if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise((resolve, reject)=>{
+      try{
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.left = '-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        ok ? resolve() : reject(new Error('execCommand copy failed'));
+      }catch(err){ reject(err); }
+    });
+  }
+
+  function renderMarkdownLite(raw){
+    // Extract fenced code blocks first so their contents skip every
+    // other transform (headings/lists/bold would otherwise mangle code).
+    const codeBlocks = [];
+    let working = raw.replace(/```(\w*)\n?([\s\S]*?)```/g, (m, lang, code)=>{
+      const idx = codeBlocks.length;
+      codeBlocks.push({ lang: lang || '', code: code.replace(/\n$/, '') });
+      return `\u0002CODEBLOCK${idx}\u0002`;
+    });
+
+    let text = escapeHtml(working);
+
+    // headings (## / ###)
+    text = text.replace(/^### (.*)$/gm, '<h3>$1</h3>');
+    text = text.replace(/^## (.*)$/gm, '<h2>$1</h2>');
+
+    // bold
+    text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+    // inline code
+    text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+    // unordered lists
+    text = text.replace(/(^|\n)([-•] .*(\n[-•] .*)*)/g, (m, lead, block)=>{
+      const items = block.split('\n').map(l=>l.replace(/^[-•]\s?/, '').trim()).filter(Boolean);
+      return lead + '<ul>' + items.map(i=>`<li>${i}</li>`).join('') + '</ul>';
+    });
+
+    // ordered lists
+    text = text.replace(/(^|\n)(\d+\. .*(\n\d+\. .*)*)/g, (m, lead, block)=>{
+      const items = block.split('\n').map(l=>l.replace(/^\d+\.\s?/, '').trim()).filter(Boolean);
+      return lead + '<ol>' + items.map(i=>`<li>${i}</li>`).join('') + '</ol>';
+    });
+
+    // paragraphs: wrap remaining bare lines
+    text = text.split(/\n{2,}/).map(block=>{
+      if(/^<(h2|h3|ul|ol)/.test(block.trim())) return block;
+      if(/^\u0002CODEBLOCK\d+\u0002$/.test(block.trim())) return block;
+      return '<p style="margin:6px 0;">' + block.replace(/\n/g,'<br>') + '</p>';
+    }).join('');
+
+    // restore rendered code blocks
+    text = text.replace(/\u0002CODEBLOCK(\d+)\u0002/g, (m, idx)=>{
+      const block = codeBlocks[parseInt(idx, 10)];
+      return block ? renderCodeBlock(block.lang, block.code) : '';
+    });
+
+    return text;
+  }
+
+  // ---------------------------------------------------------------
+  // UI helpers
+  // ---------------------------------------------------------------
+  function scrollToBottom(){
+    requestAnimationFrame(()=>{ chatMain.scrollTop = chatMain.scrollHeight; });
+  }
+
+  function addUserBubble(text){
+    if(emptyState) emptyState.remove();
+    const row = document.createElement('div');
+    row.className = 'row user';
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = text;
+    row.appendChild(bubble);
+    chatMain.appendChild(row);
+    scrollToBottom();
+  }
+
+  function addAssistantBubble(){
+    const row = document.createElement('div');
+    row.className = 'row assistant';
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.innerHTML = '<span style="color:var(--ink-soft);">…</span>';
+    row.appendChild(bubble);
+    chatMain.appendChild(row);
+    scrollToBottom();
+    return bubble;
+  }
+
+  function renderSources(bubble, sources){
+    if(!sources || sources.length === 0) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'sources';
+    const seen = new Set();
+    sources.forEach(s=>{
+      if(!s.url || seen.has(s.url)) return;
+      seen.add(s.url);
+      let host = s.url;
+      try{ host = new URL(s.url).hostname.replace(/^www\./,''); }catch(e){}
+      const a = document.createElement('a');
+      a.className = 'source-chip';
+      a.href = s.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = (s.title ? s.title : host);
+      a.title = s.url;
+      wrap.appendChild(a);
+    });
+    if(wrap.children.length) bubble.appendChild(wrap);
+  }
+
+  function showError(bubble, msg){
+    bubble.classList.add('error-bubble');
+    bubble.textContent = msg;
+  }
+
+  // ---------------------------------------------------------------
+  // Pipeline Ledger — safe high-level progress states only.
+  // (No hidden chain-of-thought is ever exposed — see Section 38.)
+  // ---------------------------------------------------------------
+  function resetLedger(){
+    ledgerStages.forEach(s=>s.dataset.state = '');
+  }
+  function startLedger(){
+    ledgerWrap.classList.add('active');
+    resetLedger();
+  }
+  function setLedgerStage(idx){
+    ledgerStages.forEach((s,i)=>{
+      if(i < idx) s.dataset.state = 'done';
+      else if(i === idx) s.dataset.state = 'active';
+      else s.dataset.state = '';
+    });
+  }
+  function stopLedger(){
+    ledgerStages.forEach(s=>s.dataset.state = 'done');
+    setTimeout(()=>{
+      ledgerWrap.classList.remove('active');
+      resetLedger();
+    }, 350);
+  }
+
+  // ---------------------------------------------------------------
+  // Language Detector — Unicode block based. No network, no auth.
+  // ---------------------------------------------------------------
+  function detectLanguage(text){
+    if(activeLang !== 'auto') return activeLang;
+    if(/[\u0D80-\u0DFF]/.test(text)) return 'si';
+    if(/[\u0B80-\u0BFF]/.test(text)) return 'ta';
+    return 'en';
+  }
+
+  const WIKI_HOST = { en: 'en.wikipedia.org', si: 'si.wikipedia.org', ta: 'ta.wikipedia.org' };
+  const CASUAL_RE = /^(hi|hello|hey|thanks|thank you|ayubowan|bye|good\s?(morning|night|evening)|ok|okay|hmm)\b/i;
+
+  // ---------------------------------------------------------------
+  // Query Planner — strip filler/question words so search hits the
+  // actual entity, not the whole sentence.
+  // ---------------------------------------------------------------
+  const STOPWORDS = /\b(what|is|are|was|were|the|a|an|explain|about|tell|me|why|how|does|do|matter|and|its|of|in|to|for|kiyanne|mokakda|gena|kiyanna|kiyala|kiyanawada|eka|ekath)\b/gi;
+  function buildQuery(text){
+    const cleaned = text.replace(/[?.!]/g, ' ').replace(STOPWORDS, ' ').replace(/\s+/g, ' ').trim();
+    return cleaned.length > 2 ? cleaned : text;
+  }
+
+  // ---------------------------------------------------------------
+  // Wikipedia Connector — anonymous, CORS-enabled, no key required.
+  // ---------------------------------------------------------------
+  async function wikiSearch(host, query){
+    const url = `https://${host}/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*&srlimit=1`;
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('search failed');
+    const data = await res.json();
+    const hits = data && data.query && data.query.search;
+    return (hits && hits.length) ? hits[0].title : null;
+  }
+
+  async function wikiExtract(host, title, full){
+    // full=false (default): only the lead/intro section — good for a first
+    // "what is X" question. full=true: a much bigger slice of the article
+    // (still capped, via exchars) so follow-up questions ("what caused X?",
+    // "why does X matter today?") have fresh material to draw from instead
+    // of the exact same intro paragraph every time.
+    const params = full
+      ? `action=query&prop=extracts&explaintext=1&exchars=6000&format=json&origin=*&titles=${encodeURIComponent(title)}`
+      : `action=query&prop=extracts&explaintext=1&exintro=1&format=json&origin=*&titles=${encodeURIComponent(title)}`;
+    const url = `https://${host}/w/api.php?${params}`;
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('extract failed');
+    const data = await res.json();
+    const pages = data && data.query && data.query.pages;
+    if(!pages) return null;
+    const page = Object.values(pages)[0];
+    if(!page || page.missing !== undefined) return null;
+    return { title: page.title, extract: page.extract || '', url: `https://${host}/wiki/${encodeURIComponent(page.title.replace(/ /g,'_'))}` };
+  }
+
+  // ---------------------------------------------------------------
+  // Relevance Selector — given a full article extract, pick the window
+  // of sentences that actually matches the words in THIS question,
+  // instead of always handing back the same lead paragraph regardless
+  // of what was asked. Falls back to the lead if nothing scores.
+  // ---------------------------------------------------------------
+  function extractKeywords(text){
+    const cleaned = text.replace(/[?.!]/g, ' ').replace(STOPWORDS, ' ');
+    const matches = cleaned.match(/[\p{L}]{4,}/gu) || [];
+    return Array.from(new Set(matches.map(w=>w.toLowerCase())));
+  }
+
+  function selectRelevantExcerpt(fullText, userText, maxSentences){
+    const sentences = splitSentences(fullText);
+    if(sentences.length <= maxSentences) return sentences.join(' ');
+    const keywords = extractKeywords(userText);
+    if(keywords.length === 0) return capSentences(sentences, maxSentences);
+    const scores = sentences.map(s=>{
+      const low = s.toLowerCase();
+      let score = 0;
+      keywords.forEach(k=>{ if(low.includes(k)) score++; });
+      return score;
+    });
+    let bestStart = 0, bestScore = -1;
+    for(let start = 0; start <= sentences.length - maxSentences; start++){
+      let sum = 0;
+      for(let j = start; j < start + maxSentences; j++) sum += scores[j];
+      if(sum > bestScore){ bestScore = sum; bestStart = start; }
+    }
+    if(bestScore <= 0) return capSentences(sentences, maxSentences); // nothing matched → default to the lead
+    return sentences.slice(bestStart, bestStart + maxSentences).join(' ');
+  }
+
+  // ---------------------------------------------------------------
+  // Question Decomposer — split "what is X and why does it matter"
+  // style questions into a definition part and an importance part,
+  // instead of dumping the whole extract as one undifferentiated block.
+  // ---------------------------------------------------------------
+  const IMPORTANCE_INTENT_RE = /\b(why.*matter|important|importance|significan|advantage|benefit|role of|impact|why.*need)\b|වැදගත්|ප්‍රයෝජන|முக்கிய|பயன்/i;
+  // Only strong, unambiguous significance markers — generic words like
+  // "necessary" or "important" appear inside ordinary mechanism
+  // sentences too often and were misclassifying them as "why it matters".
+  const IMPORTANCE_SENTENCE_RE = /\b(critical role|plays a (critical |key |vital |central )?role|crucial|vital(ly)?|essential (to|for)|significant(ly)?|maintains?(\sthe|\sa)|supplies most|underpins|foundation (of|for)|without (it|this|photosynthesis))\b/i;
+
+  const ABBREV_RE = /\b(e\.g|i\.e|etc|vs|approx|no|dr|mr|mrs|prof|st)\.(?=\s)/gi;
+  function splitSentences(text){
+    const PLACEHOLDER = '\u0001';
+    // protect ALL periods inside the matched abbreviation (e.g. "e.g."
+    // has two: after "e" and after "g" — missing either one re-breaks it)
+    const protectedText = text.replace(ABBREV_RE, m => m.replace(/\./g, PLACEHOLDER));
+    const matches = protectedText.match(/[^.!?]+[.!?]+(\s+|$)/g) || [protectedText];
+    return matches
+      .map(s => s.split(PLACEHOLDER).join('.').trim())
+      .filter(Boolean);
+  }
+
+  function capSentences(sentences, max){
+    return sentences.slice(0, max).join(' ');
+  }
+
+  function structureAnswer(extractText, userText, labels){
+    const sentences = splitSentences(extractText);
+    if(!IMPORTANCE_INTENT_RE.test(userText)){
+      return capSentences(sentences, 10);
+    }
+    const defSentences = [];
+    const impSentences = [];
+    sentences.forEach(s=>{
+      if(IMPORTANCE_SENTENCE_RE.test(s)) impSentences.push(s);
+      else defSentences.push(s);
+    });
+    // guarantee both sections have something to show
+    if(impSentences.length === 0){
+      // fall back: last third of the extract usually carries significance
+      const splitPoint = Math.max(1, Math.floor(defSentences.length * 0.6));
+      impSentences.push(...defSentences.splice(splitPoint));
+    }
+    const defBlock = capSentences(defSentences, 6);
+    const impBlock = capSentences(impSentences, 6);
+    return `## ${labels.what}\n\n${defBlock}\n\n## ${labels.why}\n\n${impBlock}`;
+  }
+
+  const SECTION_LABELS = {
+    en: { what: "What it is", why: "Why it matters" },
+    si: { what: "එය මොකක්ද", why: "එය වැදගත් ඇයි" },
+    ta: { what: "இது என்ன", why: "ஏன் முக்கியம்" }
+  };
+
+  // ---------------------------------------------------------------
+  // Comparison Detector — "compare X and Y", "X vs Y", "difference
+  // between X and Y" (+ Sinhala "X සහ Y අතර"). Without this, a
+  // comparison question was silently collapsed into a single
+  // Wikipedia search and one entity got dropped entirely.
+  // ---------------------------------------------------------------
+  const COMPARE_PATTERNS = [
+    /^compare\s+(.+?)\s+(?:and|with|to)\s+(.+?)[?.!]?$/i,
+    /difference between\s+(.+?)\s+and\s+(.+?)[?.!]?$/i,
+    /^(.+?)\s+(?:vs\.?|versus)\s+(.+?)[?.!]?$/i
+  ];
+  const COMPARE_SI_RE = /^(.+?)\s+(?:සහ|ha)\s+(.+?)\s+(?:අතර|atara)/i;
+
+  function detectComparison(text){
+    for(const re of COMPARE_PATTERNS){
+      const m = text.match(re);
+      if(m && m[1] && m[2]) return [m[1].trim(), m[2].trim()];
+    }
+    const m2 = text.match(COMPARE_SI_RE);
+    if(m2 && m2[1] && m2[2]) return [m2[1].trim(), m2[2].trim()];
+    return null;
+  }
+
+  async function fetchEntity(term, lang){
+    let host = WIKI_HOST[lang] || WIKI_HOST.en;
+    let title = await wikiSearch(host, term).catch(()=>null);
+    let usedFallback = false;
+    if(!title && host !== WIKI_HOST.en){
+      title = await wikiSearch(WIKI_HOST.en, term).catch(()=>null);
+      if(title){ host = WIKI_HOST.en; usedFallback = true; }
+    }
+    if(!title) return null;
+    const page = await wikiExtract(host, title).catch(()=>null);
+    if(!page || !page.extract) return null;
+    return { page, usedFallback };
+  }
+
+  async function researchComparison(entityTerms, lang){
+    const [termA, termB] = entityTerms;
+    setLedgerStage(0); await sleep(200);
+    setLedgerStage(1); await sleep(150);
+    setLedgerStage(2);
+    const [entA, entB] = await Promise.all([fetchEntity(termA, lang), fetchEntity(termB, lang)]);
+    setLedgerStage(3);
+
+    if(!entA && !entB) return { found: false, lang };
+
+    setLedgerStage(4);
+    const sources = [];
+    const notFoundMsg = { en: 'no reliable information found for this term.', si: 'මේ පිළිබඳ විශ්වාසදායක තොරතුරු හමු නොවුණි.', ta: 'இது குறித்து நம்பகமான தகவல் கிடைக்கவில்லை.' };
+
+    async function buildSection(ent, fallbackLabel){
+      if(!ent){
+        return `## ${fallbackLabel}\n\n${notFoundMsg[lang] || notFoundMsg.en}`;
+      }
+      let block = capSentences(splitSentences(ent.page.extract), 5);
+      if(ent.usedFallback && lang !== 'en'){
+        const t = await translateText(block, lang);
+        if(t) block = t;
+      }
+      sources.push({ url: ent.page.url, title: ent.page.title });
+      return `## ${ent.page.title}\n\n${block}`;
+    }
+
+    const secA = await buildSection(entA, termA);
+    const secB = await buildSection(entB, termB);
+    setLedgerStage(5); await sleep(150);
+
+    return { found: true, lang, text: `${secA}\n\n${secB}`, translated: false, sources };
+  }
+
+  // ---------------------------------------------------------------
+  // Additional Source Connector — unofficial free translate endpoint.
+  // Best-effort only: if it fails, we fall back gracefully (Section 37)
+  // and show the English extract untranslated rather than blocking.
+  // ---------------------------------------------------------------
+  async function translateText(text, targetLang){
+    if(!text) return text;
+    try{
+      const chunk = text.slice(0, 1800); // stay well under URL limits
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${targetLang}&dt=t&q=${encodeURIComponent(chunk)}`;
+      const res = await fetch(url);
+      if(!res.ok) throw new Error('translate failed');
+      const data = await res.json();
+      return data[0].map(seg => seg[0]).join('');
+    }catch(e){
+      return null; // signals caller to fall back to original text
+    }
+  }
+
+  // ---------------------------------------------------------------
+  // Retrieval Manager — search native-language Wikipedia first,
+  // fall back to English + translate. Wikidata-style entity linking
+  // is approximated via interlanguage search rather than a full
+  // Wikidata query, to stay dependency-free.
+  // ---------------------------------------------------------------
+  // ---------------------------------------------------------------
+  // FEATURE: Intent Detection
+  // Classifies the message so the pipeline doesn't force every input
+  // through the same route. Cheap keyword/pattern classifier — no
+  // network call, so it never slows anything down.
+  // ---------------------------------------------------------------
+  const CODE_INTENT_RE = /```|\b(function|const|let|var|def|class|import|console\.log|print\(|SELECT\s+.+FROM|<html|<div|npm |pip install|traceback|stack ?trace|syntax ?error|undefined is not|null pointer)\b/i;
+  const CODE_ASK_RE = /\b(fix (this|my) code|debug|why (does|is) my code|write (a|the) (function|script|program)|code for|regex for|error[: ]|bug in|refactor)\b/i;
+  function detectIntent(text){
+    const t = text.trim();
+    if(isMathExpression(t)) return 'math';
+    if(CASUAL_RE.test(t)) return 'casual';
+    if(detectComparison(t)) return 'comparison';
+    if(CODE_INTENT_RE.test(t) || CODE_ASK_RE.test(t)) return 'coding';
+    return 'research';
+  }
+
+  // ---------------------------------------------------------------
+  // FEATURE: Context Resolution + Query Rewriting
+  // Resolves pronouns/deictic references ("it", "he", "ඕක", "அதை")
+  // against the topic of the previous turn, and keeps the rewritten
+  // query separate from the original so we never lose user intent.
+  // ---------------------------------------------------------------
+  let lastTopic = null; // { title, lang } from the most recent successful research answer
+  const REFERENCE_RE = /\b(it|that|this|he|she|they|them|that country|that scientist|the previous one)\b/i;
+  const REFERENCE_SI_RE = /(ඕක|ඒක|එයා|ඒ රට)/;
+  const REFERENCE_TA_RE = /(அதைப்|அவர்|அது)/;
+  function hasUnresolvedReference(text){
+    return REFERENCE_RE.test(text) || REFERENCE_SI_RE.test(text) || REFERENCE_TA_RE.test(text);
+  }
+  function rewriteQuery(text){
+    const original = text;
+    let rewritten = text;
+    if(lastTopic && hasUnresolvedReference(text)){
+      rewritten = text
+        .replace(REFERENCE_RE, lastTopic.title)
+        .replace(REFERENCE_SI_RE, lastTopic.title)
+        .replace(REFERENCE_TA_RE, lastTopic.title);
+    }
+    return { original, rewritten, usedContext: rewritten !== original };
+  }
+
+  // ---------------------------------------------------------------
+  // FEATURE: Confidence Scoring
+  // Rolls source count / fallback-language / translation status into
+  // a simple HIGH/MEDIUM/LOW label instead of a fake precise number.
+  // ---------------------------------------------------------------
+  function computeConfidence(result){
+    if(!result || !result.found) return 'LOW';
+    let score = 2; // baseline for a single matched Wikipedia source
+    if(result.sources && result.sources.length > 1) score += 1;
+    if(result.translated) score -= 1;
+    if(result.text && result.text.length < 60) score -= 1;
+    if(score >= 3) return 'HIGH';
+    if(score <= 1) return 'LOW';
+    return 'MEDIUM';
+  }
+  const CONFIDENCE_LABEL = {
+    HIGH:   { en: 'High confidence',   si: 'ඉහළ විශ්වාසනීයත්වය', ta: 'உயர் நம்பகத்தன்மை' },
+    MEDIUM: { en: 'Medium confidence', si: 'මධ්‍යම විශ්වාසනීයත්වය', ta: 'நடுத்தர நம்பகத்தன்மை' },
+    LOW:    { en: 'Low confidence — verify independently', si: 'අඩු විශ්වාසනීයත්වය — වෙනත් මූලාශ්‍රයකින් තහවුරු කරන්න', ta: 'குறைந்த நம்பகத்தன்மை — வேறு மூலத்தில் உறுதிசெய்யவும்' }
+  };
+
+  async function research(userText){
+    const lang = detectLanguage(userText);
+
+    const comparison = detectComparison(userText);
+    if(comparison){
+      return researchComparison(comparison, lang);
+    }
+
+    const query = buildQuery(userText);
+
+    setLedgerStage(0); // understanding
+    await sleep(250);
+    setLedgerStage(1); // planning
+
+    let host = WIKI_HOST[lang] || WIKI_HOST.en;
+    setLedgerStage(2); // searching
+    let title = await wikiSearch(host, query).catch(()=>null);
+    let usedFallback = false;
+
+    if(!title && host !== WIKI_HOST.en){
+      title = await wikiSearch(WIKI_HOST.en, query).catch(()=>null);
+      if(title){ host = WIKI_HOST.en; usedFallback = true; }
+    }
+
+    if(!title){
+      return { found:false, lang };
+    }
+
+    setLedgerStage(3); // validating
+    let page = await wikiExtract(host, title, true).catch(()=>null);
+    if(!page || !page.extract){
+      return { found:false, lang };
+    }
+
+    setLedgerStage(4); // synthesizing
+    // Pull out the part of the article that actually matches THIS
+    // question's words, not always the lead paragraph — otherwise two
+    // different questions about the same topic (e.g. a suggested
+    // follow-up) come back with the exact same answer.
+    let rawExtract = selectRelevantExcerpt(page.extract, userText, 10);
+    let finalText = structureAnswer(rawExtract, userText, SECTION_LABELS[lang] || SECTION_LABELS.en);
+    let translated = false;
+    if(usedFallback && lang !== 'en'){
+      const t = await translateText(finalText, lang);
+      if(t){ finalText = t; translated = true; }
+    }
+
+    setLedgerStage(5); // auditing
+    await sleep(150);
+
+    lastTopic = { title: page.title, lang };
+
+    return {
+      found: true,
+      lang,
+      title: page.title,
+      text: finalText,
+      translated,
+      source: { url: page.url, title: page.title }
+    };
+  }
+
+  function sleep(ms){ return new Promise(r=>setTimeout(r, ms)); }
+
+  // ---------------------------------------------------------------
+  // Answer Cache — avoids re-hitting Wikipedia for a repeated query.
+  // Expires after 7 days so stale facts don't linger forever.
+  // ---------------------------------------------------------------
+  const CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 7;
+  // Cache is keyed on the full question text (normalized), NOT the
+  // stopword-stripped search query — buildQuery() strips words like
+  // "what/why/caused/matter" down to just the topic name, so a
+  // follow-up question ("What caused X?") and the original question
+  // ("What is X?") were colliding into the same cache key and the
+  // follow-up was silently handed back the earlier cached answer.
+  function normalizeForCache(text){ return text.toLowerCase().trim().replace(/\s+/g, ' '); }
+  function cacheKey(lang, text){ return `pramana_cache:${lang}:${normalizeForCache(text)}`; }
+  function getCached(lang, text){
+    try{
+      const raw = localStorage.getItem(cacheKey(lang, text));
+      if(!raw) return null;
+      const obj = JSON.parse(raw);
+      if(!obj || (Date.now() - obj.ts) > CACHE_TTL_MS) return null;
+      return obj.data;
+    }catch(e){ return null; }
+  }
+  function setCached(lang, text, data){
+    try{ localStorage.setItem(cacheKey(lang, text), JSON.stringify({ ts: Date.now(), data })); }catch(e){ /* storage full/unavailable */ }
+  }
+
+  // ---------------------------------------------------------------
+  // Smart Math Evaluator — safe recursive-descent parser (no eval).
+  // Supports + - * / % ^, parentheses, and sqrt/sin/cos/tan/log/ln/abs.
+  // ---------------------------------------------------------------
+  function isMathExpression(text){
+    const t = text.trim();
+    if(!/\d/.test(t)) return false;
+    if(/[\u0D80-\u0DFF\u0B80-\u0BFF]/.test(t)) return false; // Sinhala/Tamil script → not math
+    const words = t.match(/[a-zA-Z]+/g) || [];
+    const allowedFuncs = /^(sqrt|sin|cos|tan|log|ln|abs|pi|e)$/i;
+    for(const w of words){ if(!allowedFuncs.test(w)) return false; }
+    if(!/^[\d\s+\-*/^().,%a-zA-Z]+$/.test(t)) return false;
+    return /[+\-*/^%]/.test(t.replace(/^[+\-]/, '')) || allowedFuncs.test(words[0] || '');
+  }
+
+  function safeMathEval(expr){
+    const s = expr.replace(/\s+/g, '');
+    let i = 0;
+    function peek(){ return s[i]; }
+    function fail(){ throw new Error('invalid expression'); }
+    function parseNumber(){
+      const start = i;
+      while(i < s.length && /[0-9.]/.test(s[i])) i++;
+      if(i === start) fail();
+      return parseFloat(s.slice(start, i));
+    }
+    function parseFuncOrConst(){
+      const start = i;
+      while(i < s.length && /[a-zA-Z]/.test(s[i])) i++;
+      const name = s.slice(start, i).toLowerCase();
+      if(name === 'pi') return Math.PI;
+      if(name === 'e') return Math.E;
+      if(peek() !== '(') fail();
+      i++;
+      const arg = parseExpr();
+      if(peek() !== ')') fail();
+      i++;
+      switch(name){
+        case 'sqrt': return Math.sqrt(arg);
+        case 'sin': return Math.sin(arg);
+        case 'cos': return Math.cos(arg);
+        case 'tan': return Math.tan(arg);
+        case 'log': return Math.log10(arg);
+        case 'ln': return Math.log(arg);
+        case 'abs': return Math.abs(arg);
+        default: fail();
+      }
+    }
+    function parseAtom(){
+      if(peek() === '('){
+        i++;
+        const v = parseExpr();
+        if(peek() !== ')') fail();
+        i++;
+        return v;
+      }
+      if(peek() === '-'){ i++; return -parseAtom(); }
+      if(peek() === '+'){ i++; return parseAtom(); }
+      if(peek() && /[a-zA-Z]/.test(peek())) return parseFuncOrConst();
+      return parseNumber();
+    }
+    function parsePow(){
+      const base = parseAtom();
+      if(peek() === '^'){ i++; return Math.pow(base, parsePow()); }
+      return base;
+    }
+    function parseTerm(){
+      let v = parsePow();
+      while(peek() === '*' || peek() === '/' || peek() === '%'){
+        const op = s[i]; i++;
+        const rhs = parsePow();
+        if(op === '*') v *= rhs;
+        else if(op === '/') v /= rhs;
+        else v %= rhs;
+      }
+      return v;
+    }
+    function parseExpr(){
+      let v = parseTerm();
+      while(peek() === '+' || peek() === '-'){
+        const op = s[i]; i++;
+        v = (op === '+') ? v + parseTerm() : v - parseTerm();
+      }
+      return v;
+    }
+    const result = parseExpr();
+    if(i !== s.length) fail();
+    if(!isFinite(result)) fail();
+    return result;
+  }
+
+  function trimNumber(n){
+    if(Object.is(n, -0)) n = 0;
+    return String(Math.round(n * 1e10) / 1e10);
+  }
+
+  // ---------------------------------------------------------------
+  // Web Speech API — voice input (STT) and read-aloud (TTS).
+  // Both are optional: buttons no-op gracefully where unsupported.
+  // ---------------------------------------------------------------
+  let recognition = null;
+  function getRecognition(){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR) return null;
+    if(recognition) return recognition;
+    recognition = new SR();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = (e)=>{
+      const transcript = e.results[0][0].transcript;
+      inputEl.value = transcript;
+      inputEl.dispatchEvent(new Event('input'));
+    };
+    recognition.onend = ()=>{ recognizing = false; micBtn.dataset.active = 'false'; };
+    recognition.onerror = (e)=>{
+      recognizing = false;
+      micBtn.dataset.active = 'false';
+      const messages = {
+        'not-allowed': "Microphone access was blocked. Allow it in your browser's site settings and try again.",
+        'permission-denied': "Microphone access was blocked. Allow it in your browser's site settings and try again.",
+        'no-speech': "Didn't catch that — try again.",
+        'audio-capture': "No microphone found on this device.",
+        'network': "Voice input needs a network connection.",
+        'language-not-supported': "That language isn't supported for voice input here — try English."
+      };
+      showToast(messages[e.error] || "Voice input stopped. Please try again.");
+    };
+    return recognition;
+  }
+  micBtn.addEventListener('click', ()=>{
+    if(!window.isSecureContext){
+      showToast("Voice input needs a secure (https) connection to work.");
+      return;
+    }
+    const rec = getRecognition();
+    if(!rec){ showToast("Voice input isn't supported in this browser."); return; }
+    if(recognizing){ rec.stop(); return; }
+    try{
+      rec.lang = (activeLang === 'si') ? 'si-LK' : (activeLang === 'ta') ? 'ta-IN' : (activeLang === 'en') ? 'en-US' : (navigator.language || 'en-US');
+      rec.start();
+      recognizing = true;
+      micBtn.dataset.active = 'true';
+    }catch(e){
+      recognizing = false;
+      micBtn.dataset.active = 'false';
+      showToast("Couldn't start voice input. Please try again.");
+    }
+  });
+
+  function stripMarkdownForSpeech(text){
+    return text.replace(/[#*`_>]/g, '').replace(/\n+/g, '. ');
+  }
+  function speakText(text, lang){
+    if(!('speechSynthesis' in window)) return;
+    try{
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(stripMarkdownForSpeech(text));
+      utter.lang = (lang === 'si') ? 'si-LK' : (lang === 'ta') ? 'ta-IN' : 'en-US';
+      window.speechSynthesis.speak(utter);
+    }catch(e){ /* speech synthesis unavailable */ }
+  }
+
+  function showToast(msg){
+    const t = document.createElement('div');
+    t.textContent = msg;
+    t.style.cssText = 'position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--paper);font-family:Inter,sans-serif;font-size:12.5px;padding:8px 14px;border-radius:20px;z-index:50;opacity:0.95;';
+    document.body.appendChild(t);
+    setTimeout(()=>t.remove(), 2600);
+  }
+
+  // ---------------------------------------------------------------
+  // Local WebLLM (Transformers.js) — an actual small language model
+  // running client-side via WASM/WebGPU. Opt-in (Local AI chip) since
+  // the model download is tens of MB+; fails gracefully to the normal
+  // Wikipedia pipeline if the device/browser/connection can't handle it.
+  // ---------------------------------------------------------------
+  let localPipeline = null;
+  let localPipelineLoading = false;
+  let localAiEnabled = false;
+
+  localAiToggle.addEventListener('click', async ()=>{
+    if(localPipelineLoading) return;
+    if(localAiEnabled){
+      localAiEnabled = false;
+      localAiToggle.dataset.active = 'false';
+      return;
+    }
+    localAiEnabled = true;
+    localAiToggle.dataset.active = 'true';
+    await ensureLocalModel();
+  });
+
+  async function ensureLocalModel(){
+    if(localPipeline) return localPipeline;
+    if(localPipelineLoading) return null;
+    localPipelineLoading = true;
+    localAiToggle.dataset.loading = 'true';
+    showToast('Downloading local AI model (one-time)…');
+    try{
+      const mod = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
+      localPipeline = await mod.pipeline('text2text-generation', 'Xenova/LaMini-Flan-T5-248M');
+      localAiToggle.dataset.ready = 'true';
+      showToast('Local AI ready.');
+    }catch(e){
+      console.warn('Pramana: local model failed to load', e);
+      localPipeline = null;
+      localAiEnabled = false;
+      localAiToggle.dataset.active = 'false';
+      showToast("Couldn't load the local AI model on this device.");
+    }finally{
+      localPipelineLoading = false;
+      localAiToggle.dataset.loading = 'false';
+    }
+    return localPipeline;
+  }
+
+  async function generateLocal(prompt, maxTokens){
+    if(!localPipeline) return null;
+    try{
+      const out = await localPipeline(prompt, { max_new_tokens: maxTokens || 160 });
+      if(Array.isArray(out) && out[0] && out[0].generated_text) return out[0].generated_text.trim();
+      return null;
+    }catch(e){
+      console.warn('Pramana: local generation failed', e);
+      return null;
+    }
+  }
+
+  // ---------------------------------------------------------------
+  // Streaming Typewriter — reveals plain text progressively, then the
+  // caller swaps in the fully-formatted markdown once reveal finishes.
+  // ---------------------------------------------------------------
+  async function typewriterReveal(bubble, plainText, stepMs){
+    bubble.textContent = '';
+    const cursor = document.createElement('span');
+    cursor.className = 'typing-cursor';
+    bubble.appendChild(cursor);
+    const chars = Array.from(plainText);
+    const chunk = Math.max(1, Math.floor(chars.length / 90));
+    let buffer = '';
+    for(let idx = 0; idx < chars.length; idx += chunk){
+      buffer += chars.slice(idx, idx + chunk).join('');
+      bubble.textContent = buffer;
+      bubble.appendChild(cursor);
+      scrollToBottom();
+      await sleep(stepMs || 10);
+    }
+    cursor.remove();
+  }
+
+  // ---------------------------------------------------------------
+  // Follow-up Suggestions — heuristic, topic-anchored next questions.
+  // ---------------------------------------------------------------
+  const FOLLOWUP_TEMPLATES = {
+    en: (t)=>[`What caused ${t}?`, `Why does ${t} matter today?`, `Give an example related to ${t}.`],
+    si: (t)=>[`${t} ඇතිවුණේ ඇයි?`, `${t} අද වැදගත් ඇයි?`, `${t} ට අදාළ උදාහරණයක් දෙන්න.`],
+    ta: (t)=>[`${t} ஏன் ஏற்பட்டது?`, `${t} இன்று ஏன் முக்கியம்?`, `${t} தொடர்பான உதாரணத்தை தரவும்.`]
+  };
+  function renderFollowups(bubble, topic, lang){
+    const gen = FOLLOWUP_TEMPLATES[lang] || FOLLOWUP_TEMPLATES.en;
+    const qs = gen(topic).slice(0, 3);
+    const wrap = document.createElement('div');
+    wrap.className = 'followups';
+    qs.forEach(q=>{
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'followup-btn';
+      btn.textContent = q;
+      btn.addEventListener('click', ()=>{
+        if(inFlight) return;
+        inputEl.value = q;
+        sendMessage();
+      });
+      wrap.appendChild(btn);
+    });
+    bubble.appendChild(wrap);
+  }
+
+  // ---------------------------------------------------------------
+  // Message Actions — copy / regenerate / feedback / read-aloud,
+  // attached under every finished assistant bubble.
+  // ---------------------------------------------------------------
+  function attachMessageActions(bubble, opts){
+    const { plainText, lang, userText, sources, followups, topicTitle } = opts;
+    const bar = document.createElement('div');
+    bar.className = 'msg-actions';
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'msg-action-btn';
+    copyBtn.title = 'Copy';
+    copyBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+    copyBtn.addEventListener('click', ()=>{
+      copyTextToClipboard(plainText).then(()=>{
+        copyBtn.dataset.active = 'true';
+        setTimeout(()=>{ copyBtn.dataset.active = 'false'; }, 1000);
+      }).catch(()=>{
+        showToast("Couldn't copy — your browser blocked clipboard access.");
+      });
+    });
+    bar.appendChild(copyBtn);
+
+    const regenBtn = document.createElement('button');
+    regenBtn.type = 'button';
+    regenBtn.className = 'msg-action-btn';
+    regenBtn.title = 'Regenerate';
+    regenBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>';
+    regenBtn.addEventListener('click', async ()=>{
+      if(inFlight) return;
+      inFlight = true;
+      await runAssistantTurn(userText, bubble, true);
+    });
+    bar.appendChild(regenBtn);
+
+    const upBtn = document.createElement('button');
+    upBtn.type = 'button';
+    upBtn.className = 'msg-action-btn';
+    upBtn.title = 'Good response';
+    upBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"></path><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>';
+    const downBtn = document.createElement('button');
+    downBtn.type = 'button';
+    downBtn.className = 'msg-action-btn thumbs-down';
+    downBtn.title = 'Poor response';
+    downBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"></path><path d="M17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"></path></svg>';
+    function setFeedback(rating){
+      upBtn.dataset.active = (rating === 'up') ? 'true' : 'false';
+      downBtn.dataset.active = (rating === 'down') ? 'true' : 'false';
+      try{
+        const log = JSON.parse(localStorage.getItem('pramana_feedback') || '[]');
+        log.push({ ts: Date.now(), query: userText, rating });
+        localStorage.setItem('pramana_feedback', JSON.stringify(log.slice(-200)));
+      }catch(e){ /* storage unavailable */ }
+    }
+    upBtn.addEventListener('click', ()=> setFeedback(upBtn.dataset.active === 'true' ? null : 'up'));
+    downBtn.addEventListener('click', ()=> setFeedback(downBtn.dataset.active === 'true' ? null : 'down'));
+    bar.appendChild(upBtn);
+    bar.appendChild(downBtn);
+
+    const spacer = document.createElement('div');
+    spacer.className = 'msg-action-spacer';
+    bar.appendChild(spacer);
+
+    if('speechSynthesis' in window){
+      const speakBtn = document.createElement('button');
+      speakBtn.type = 'button';
+      speakBtn.className = 'msg-action-btn';
+      speakBtn.title = 'Read aloud';
+      speakBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg>';
+      speakBtn.addEventListener('click', ()=> speakText(plainText, lang));
+      bar.appendChild(speakBtn);
+    }
+
+    bubble.appendChild(bar);
+
+    if(followups){
+      renderFollowups(bubble, topicTitle || buildQuery(userText), lang);
+    }
+    if(voiceReplyOn){
+      speakText(plainText, lang);
+    }
+  }
+
+  function commitHistory(isRegenerate, content){
+    if(isRegenerate && history.length && history[history.length - 1].role === 'assistant'){
+      history[history.length - 1].content = content;
+    } else {
+      history.push({ role: 'assistant', content });
+    }
+  }
+
+  // ---------------------------------------------------------------
+  // Chat Controller
+  // ---------------------------------------------------------------
+  async function runAssistantTurn(text, bubble, isRegenerate){
+    bubble.dataset.userText = text;
+    bubble.classList.remove('error-bubble');
+    bubble.innerHTML = '<span style="color:var(--ink-soft);">…</span>';
+    inFlight = true;
+
+    // ---------------- Smart Math & Expression Evaluator ----------------
+    if(isMathExpression(text)){
+      let value = null;
+      try{ value = safeMathEval(text); }catch(e){ value = null; }
+      if(value !== null && !isNaN(value)){
+        const plain = `${text.trim()} = ${trimNumber(value)}`;
+        await typewriterReveal(bubble, plain, 8);
+        bubble.innerHTML = renderMarkdownLite(plain);
+        attachMessageActions(bubble, { plainText: plain, lang: detectLanguage(text), userText: text, sources: null, followups: false });
+        commitHistory(isRegenerate, plain);
+        inFlight = false;
+        scrollToBottom();
+        return;
+      }
+    }
+
+    // ---------------- Casual Conversation Filter ----------------
+    if(CASUAL_RE.test(text.trim())){
+      const lang = detectLanguage(text);
+      let reply = null;
+      if(localAiEnabled && localPipeline){
+        const langName = lang === 'si' ? 'Sinhala' : lang === 'ta' ? 'Tamil' : 'English';
+        reply = await generateLocal(`Reply warmly and briefly, in one short sentence, in ${langName}, to: "${text}"`, 50);
+      }
+      if(!reply){
+        const replies = {
+          en: "Hi! Ask me something and I'll look it up.",
+          si: "ආයුබෝවන්! මොකක් හරි අහන්න, මම හොයලා කියන්නම්.",
+          ta: "வணக்கம்! ஏதேனும் கேளுங்கள், நான் தேடிச் சொல்கிறேன்."
+        };
+        reply = replies[lang] || replies.en;
+      }
+      await typewriterReveal(bubble, reply, 10);
+      bubble.innerHTML = renderMarkdownLite(reply);
+      attachMessageActions(bubble, { plainText: reply, lang, userText: text, sources: null, followups: false });
+      commitHistory(isRegenerate, reply);
+      inFlight = false;
+      scrollToBottom();
+      return;
+    }
+
+    // ---------------- Coding / Debugging Route ----------------
+    // Code questions never belong on Wikipedia — route straight to the
+    // local model (or a clear "needs local AI" message) instead of
+    // burning a search round-trip that can never succeed.
+    if(detectIntent(text) === 'coding'){
+      const lang = detectLanguage(text);
+      let reply = null;
+      if(localAiEnabled && localPipeline){
+        reply = await generateLocal(`You are a careful coding assistant. Help with this request. If fixing code, show the smallest possible fix and explain why it works.\n\n${text}`, 400);
+      }
+      if(reply){
+        await typewriterReveal(bubble, reply, 6);
+        bubble.innerHTML = renderMarkdownLite(reply);
+        attachMessageActions(bubble, { plainText: reply, lang, userText: text, sources: null, followups: false });
+        commitHistory(isRegenerate, reply);
+      } else {
+        const msg = {
+          en: "Turn on Local AI (top toolbar) to get coding help — I don't fetch code answers from Wikipedia.",
+          si: "Coding help ලබාගන්න Local AI (උඩ toolbar එකේ) on කරන්න — coding answers Wikipedia එකෙන් ගන්නේ නෑ.",
+          ta: "குறியீட்டு உதவிக்கு மேலே உள்ள Local AI ஐ இயக்கவும் — Wikipedia-வில் இருந்து code பதில்கள் கிடைக்காது."
+        };
+        showError(bubble, msg[lang] || msg.en);
+        commitHistory(isRegenerate, msg[lang] || msg.en);
+      }
+      inFlight = false;
+      scrollToBottom();
+      return;
+    }
+
+    startLedger();
+
+    try{
+      const lang = detectLanguage(text);
+      const isComparison = !!detectComparison(text);
+      let result = null;
+      let fromCache = false;
+
+      // ---------------- Context Resolution + Query Rewriting ----------------
+      const { rewritten, usedContext } = rewriteQuery(text);
+      const researchText = (isComparison || isRegenerate) ? text : rewritten;
+
+      if(!isRegenerate && !isComparison){
+        const cachedData = getCached(lang, text);
+        if(cachedData){ result = cachedData; fromCache = true; }
+      }
+      if(!result){
+        result = await research(researchText);
+        if(result.found && !isComparison) setCached(lang, text, result);
+      }
+      stopLedger();
+
+      if(!result.found){
+        let localAnswer = null;
+        if(localAiEnabled && localPipeline){
+          localAnswer = await generateLocal(`Answer concisely and honestly, and say if you are unsure. Question: ${text}`, 200);
+        }
+        if(localAnswer){
+          const disclaimer = {
+            en: '(Generated by the on-device local model — no verified source found.)',
+            si: '(උපාංගයේ ක්‍රියාත්මක වන AI මාදිලියෙන් ජනනය කළා — විශ්වාසදායක මූලාශ්‍රයක් හමු නොවුණි.)',
+            ta: '(சாதனத்திலேயே இயங்கும் AI மாதிரியால் உருவாக்கப்பட்டது — சரிபார்க்கப்பட்ட ஆதாரம் கிடைக்கவில்லை.)'
+          };
+          const full = `${localAnswer}\n\n${disclaimer[lang] || disclaimer.en}`;
+          await typewriterReveal(bubble, full, 8);
+          bubble.innerHTML = renderMarkdownLite(full);
+          attachMessageActions(bubble, { plainText: full, lang, userText: text, sources: null, followups: false });
+          commitHistory(isRegenerate, full);
+        } else {
+          const notFoundMsg = {
+            en: "I couldn't find reliable information on that. Try rephrasing, or naming the topic more specifically.",
+            si: "ඒ ගැන විශ්වාසදායක තොරතුරු හොයාගන්න බැරි වුණා. වචන වෙනස් කරලා හෝ මාතෘකාව පැහැදිලිව ලියලා නැවත උත්සාහ කරන්න.",
+            ta: "அதைப் பற்றி நம்பகமான தகவலை என்னால் கண்டுபிடிக்க முடியவில்லை. வேறு வார்த்தைகளில் மீண்டும் முயற்சிக்கவும்."
+          };
+          const msg = notFoundMsg[result.lang] || notFoundMsg.en;
+          showError(bubble, msg);
+          commitHistory(isRegenerate, msg);
+        }
+      } else {
+        let answer = result.text;
+        if(result.translated){
+          const note = { si: '(ඉංග්‍රීසි මූලාශ්‍රයෙන් යතුරු පරිවර්තනය කළා — නිරවද්‍යතාවය සුළු වශයෙන් වෙනස් විය හැක)', ta: '(ஆங்கில மூலத்திலிருந்து இயந்திர மொழிபெயர்ப்பு — துல்லியம் சற்று மாறுபடலாம்)' };
+          answer += `\n\n${note[result.lang] || ''}`;
+        }
+        await typewriterReveal(bubble, answer.trim(), 6);
+        bubble.innerHTML = renderMarkdownLite(answer.trim());
+        if(fromCache){
+          const badge = document.createElement('span');
+          badge.className = 'cache-badge';
+          const badgeText = { en: '⚡ from cache', si: '⚡ හැඹිලියෙන්', ta: '⚡ தற்காலிகச் சேமிப்பிலிருந்து' };
+          badge.textContent = badgeText[lang] || badgeText.en;
+          bubble.insertBefore(badge, bubble.firstChild);
+        }
+        const confLevel = computeConfidence(result);
+        const confBadge = document.createElement('span');
+        confBadge.className = 'confidence-badge';
+        confBadge.dataset.level = confLevel;
+        const confLabels = CONFIDENCE_LABEL[confLevel];
+        confBadge.textContent = confLabels[lang] || confLabels.en;
+        bubble.insertBefore(confBadge, bubble.firstChild);
+        renderSources(bubble, result.sources || [result.source]);
+        const topicTitle = result.title || (result.sources && result.sources[0] && result.sources[0].title) || (result.source && result.source.title);
+        attachMessageActions(bubble, { plainText: answer, lang, userText: text, sources: result.sources || [result.source], followups: !isComparison, topicTitle });
+        commitHistory(isRegenerate, answer);
+      }
+    }catch(err){
+      stopLedger();
+      const msg = "Something went wrong reaching Wikipedia. Check your connection and try again.";
+      showError(bubble, msg);
+      commitHistory(isRegenerate, msg);
+      console.error("Pramana error:", err);
+    }finally{
+      inFlight = false;
+      scrollToBottom();
+    }
+  }
+
+  async function sendMessage(){
+    if(inFlight) return;
+    const text = inputEl.value.trim();
+    if(!text) return;
+
+    inputEl.value = '';
+    inputEl.style.height = 'auto';
+    sendBtn.disabled = true;
+
+    addUserBubble(text);
+    history.push({ role: 'user', content: text });
+
+    const bubble = addAssistantBubble();
+    await runAssistantTurn(text, bubble, false);
+  }
+
+})();
+</script>
+</body>
+</html>
